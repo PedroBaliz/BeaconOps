@@ -46,7 +46,7 @@ Health Analyzer
 PostgreSQL
 ```
 
-Automated monitoring runs through a separate scheduled process coordinated by `node-cron`, which checks registered services according to their configured intervals.
+Automated monitoring runs inside the same Node.js process as the API: `startMonitor()` is called when the server starts, and `node-cron` wakes up every minute to check the registered services whose `next_check_at` is due. Because of this, run a single instance; two replicas would check the same services twice.
 
 ### Design Decisions
 
@@ -116,8 +116,9 @@ BeaconOps/
 │   ├── api/
 │   ├── core/
 │   ├── db/
-│   ├── utils/
 │   └── index.ts
+├── db/
+│   └── schema.sql
 ├── tests/
 │   ├── unit/
 │   └── integration/
@@ -137,6 +138,7 @@ BeaconOps/
 - `src/core/url-validator.ts` — URL validation.
 - `src/core/safe-dns.ts` — DNS-related safety checks.
 - `src/db/` — PostgreSQL connections and data operations.
+- `db/schema.sql` — table and index definitions.
 - `public/` — web interface.
 - `tests/` — automated unit and integration tests.
 
@@ -193,7 +195,13 @@ PORT=3000
 DATABASE_URL=postgresql://USER:PASSWORD@localhost:5432/beaconops
 ```
 
-Replace the placeholders with your PostgreSQL credentials and ensure the database exists.
+Replace the placeholders with your PostgreSQL credentials and ensure the database exists. Then create the tables:
+
+```bash
+psql "$DATABASE_URL" -f db/schema.sql
+```
+
+The script is idempotent, so it can be run again safely.
 
 ### 4. Start the Application
 
@@ -261,8 +269,6 @@ Build the application:
 npm run build
 ```
 
-These commands require the corresponding scripts to be configured in `package.json`.
-
 ---
 
 ## Future Improvements
@@ -270,7 +276,7 @@ These commands require the corresponding scripts to be configured in `package.js
 - Service failure notifications
 - Historical performance charts and availability statistics
 - Improved monitoring diagnostics
-- Continuous integration and deployment
+- Continuous deployment
 
 ---
 
