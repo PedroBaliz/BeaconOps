@@ -122,8 +122,8 @@ export async function updateMonitoredServiceInterval(
   const query = `
     UPDATE monitored_services
     SET
-      interval_seconds = $2,
-      next_check_at = NOW() + ($2 * INTERVAL '1 second')
+      interval_seconds = $2::integer,
+      next_check_at = NOW() + ($2::integer * INTERVAL '1 second')
     WHERE id = $1
     RETURNING id
   `;
