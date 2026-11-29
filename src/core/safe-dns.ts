@@ -64,7 +64,11 @@ export async function resolvePublicAddresses(
   return addresses;
 }
 
-function isPublicIp(address: string): boolean {
+/**
+ * Só endereços unicast públicos. Fonte única da regra: o url-validator também a usa.
+ * IPv6 que embute IPv4 (::ffff:127.0.0.1) é avaliado pelo IPv4 embutido.
+ */
+export function isPublicIp(address: string): boolean {
   try {
     const parsed = ipaddr.parse(address);
 
